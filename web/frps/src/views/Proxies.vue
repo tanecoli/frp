@@ -35,7 +35,7 @@
             :key="t.value"
             class="type-tab"
             :class="{ active: activeType === t.value }"
-            @click="activeType = t.value"
+            @click="selectType(t.value)"
           >
             {{ t.label }}
           </button>
@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onUnmounted } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElPagination } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
@@ -121,7 +121,7 @@ const proxyTypes = [
   { label: 'SUDP', value: 'sudp' },
 ]
 
-const activeType = ref((route.params.type as string) || 'all')
+const activeType = computed(() => (route.params.type as string) || 'all')
 const proxies = ref<BaseProxy[]>([])
 const loading = ref(false)
 const searchText = ref('')
@@ -311,14 +311,12 @@ const sanitizeClientQuery = () => {
   router.replace({ query })
 }
 
-// Watch for type changes
-watch(activeType, (newType) => {
-  clearSearchDebounce()
-  page.value = 1
-  // Update route but preserve query params
-  router.replace({ params: { type: newType }, query: route.query })
-  fetchData()
-})
+const selectType = (type: string) => {
+  if (type === activeType.value) return
+  router.replace({ params: { type }, query: route.query })
+}
+
+watch(activeType, resetPageAndFetch)
 
 watch(searchText, () => {
   clearSearchDebounce()

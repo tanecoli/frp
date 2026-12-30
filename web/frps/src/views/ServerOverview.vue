@@ -16,7 +16,7 @@
           :value="proxyCounts"
           type="proxies"
           subtitle="Active proxies"
-          to="/proxies/tcp"
+          to="/proxies"
         />
       </el-col>
       <el-col :xs="24" :sm="12" :lg="6">
